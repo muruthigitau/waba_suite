@@ -1,0 +1,40 @@
+{
+ "app": "waba_suite",
+ "creation": "2026-10-20 09:07:30.000000",
+ "docstatus": 0,
+ "doctype": "Dock",
+ "idx": 0,
+ "items": [
+  {
+   "added": 0,
+   "hidden": 0,
+   "icon": "message-circle",
+   "link_to": "WhatsApp",
+   "link_type": "Sidebar",
+   "title": "WhatsApp"
+  },
+  {
+   "added": 0,
+   "hidden": 0,
+   "icon": "bot-message-square",
+   "link_to": "WhatsApp Chatbot",
+   "link_type": "Sidebar",
+   "title": "WhatsApp Chatbot"
+  },
+  {
+   "added": 0,
+   "hidden": 0,
+   "icon": "headset",
+   "link_to": "WhatsApp Chats",
+   "link_type": "Sidebar",
+   "title": "WhatsApp Chats"
+  }
+ ],
+ "modified": "2026-10-20 09:21:00.000000",
+ "modified_by": "Administrator",
+ "mount_on": "",
+ "name": "waba_suite",
+ "owner": "Administrator",
+ "standard": 1,
+ "user": ""
+}

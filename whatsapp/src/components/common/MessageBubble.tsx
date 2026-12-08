@@ -82,10 +82,10 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
     if (url) window.open(url, "_blank");
   };
 
-  const fileUrl = message.attach || message.content;
-  const isMediaFile = ["image", "video", "document"].includes(
-    message.type || "",
-  );
+  const fileUrl = message.attach || message.templateFileUrl || message.content;
+  const isTemplateMedia = message.type === "template" && Boolean(message.templateFileUrl);
+  const isMediaFile =
+    ["image", "video", "document"].includes(message.type || "") || isTemplateMedia;
 
   const renderContent = () => {
     const captionText = message.caption || message.content;
@@ -120,10 +120,30 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
             caption={hasCaption ? captionText : undefined}
           />
         );
+      case "template":
+        return (
+          <TemplateMessage
+            content={message.content}
+            fileUrl={message.templateFileUrl}
+            templateRaw={message.templateRaw}
+          />
+        );
       case "location":
-        return <LocationMessage location={message.locationData!} />;
+        return message.locationData ? (
+          <LocationMessage location={message.locationData} />
+        ) : (
+          <p className="text-sm leading-relaxed break-words whitespace-pre-wrap">
+            {message.content || "Location shared"}
+          </p>
+        );
       case "contact":
-        return <ContactMessage contact={message.contactData!} />;
+        return message.contactData ? (
+          <ContactMessage contact={message.contactData} />
+        ) : (
+          <p className="text-sm leading-relaxed break-words whitespace-pre-wrap">
+            {message.content || "Contact shared"}
+          </p>
+        );
       case "reaction":
         return <ReactionMessage emoji={message.content} />;
       default:
@@ -279,7 +299,12 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
               <>
                 <button
                   onClick={() =>
-                    handleDownloadFile(fileUrl, message.content || "attachment")
+                    handleDownloadFile(
+                      fileUrl,
+                      message.type === "template"
+                        ? fileNameFromUrl(message.templateFileUrl) || "template-attachment"
+                        : message.content || "attachment",
+                    )
                   }
                   className="p-1.5 text-[#aebac1] hover:text-white hover:bg-[#2a3942] rounded-full transition"
                   title="Download"

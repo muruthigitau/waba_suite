@@ -9,13 +9,12 @@ import React, {
 } from "react";
 import { ChatList } from "../components/chat/ChatList";
 import { ChatSpace } from "../components/chat/ChatSpace";
-import { SyncStatusBar } from "../components/common/SyncStatusBar";
 import { LabelPickerModal } from "../components/modals/LabelPickerModal";
 import { useUser } from "../contexts/UserProvider";
 import { useChatPreferences } from "../hooks/useChatPreferences";
 import { useUrlState } from "../hooks/useUrlState";
-import syncEngine from "../services/syncEngine";
 import type { Account, Chat, ChatLabel, Message, UserSettings } from "../types";
+import { getMessagePreview } from "../utils/messagePreview";
 
 export const WhatsAppHome: React.FC = () => {
   const { logout } = useUser();
@@ -212,8 +211,21 @@ export const WhatsAppHome: React.FC = () => {
       let lastMessageTimestamp = room.modified;
 
       if (room.last_message) {
-        lastMessageContent =
+        const lastRawContent =
           room.last_message.message || room.last_message.content || "";
+        const lastContentType = room.last_message.content_type || "text";
+        const isPlainOrTemplate =
+          lastContentType === "text" || lastContentType === "template";
+        // Structured/media messages are stored as payload strings; render a
+        // short label ("📍 Location", "📷 Photo • caption") instead.
+        lastMessageContent = isPlainOrTemplate
+          ? lastRawContent
+          : getMessagePreview({
+              type: lastContentType,
+              content: lastRawContent,
+              attach: room.last_message.attach,
+              maxLength: 64,
+            });
         lastMessageType =
           room.last_message.type || room.last_message.content_type || "text";
         lastMessageStatus = room.last_message.status || "sent";
@@ -563,14 +575,6 @@ export const WhatsAppHome: React.FC = () => {
     return false;
   }, [accountsData]);
 
-  // Setup sync engine with actual API callbacks when available
-  useEffect(() => {
-    syncEngine.setApiCallbacks({
-      sendMessage: sendMessageCall,
-      markAsRead: markMultipleAsReadCall,
-    });
-  }, [sendMessageCall, markMultipleAsReadCall]);
-
   return (
     <div
       className="flex w-full h-dvh bg-[#111b21] overflow-hidden"
@@ -601,7 +605,6 @@ export const WhatsAppHome: React.FC = () => {
               : "relative w-full max-w-[400px] min-w-[320px] flex-shrink-0 border-r border-[#2a3942]"
           } flex-col overflow-hidden`}
         >
-          <SyncStatusBar />
           <div className="flex-1 flex flex-col overflow-hidden">
             <ChatList
               key={currentAccount}
